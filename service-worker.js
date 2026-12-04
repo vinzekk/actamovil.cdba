@@ -1,5 +1,5 @@
 // Caché offline. Al cambiar cualquier archivo, subir el número de versión.
-const V = "operativo-v52";
+const V = "operativo-v53";
 const ARCHIVOS = [
   "./",
   "./index.html",
