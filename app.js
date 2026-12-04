@@ -110,7 +110,7 @@
     const partes = String(txt).split(/\n\s*\n/);
     const titulo = partes.length > 1 && partes[0].length < 90 ? `<h1>${escapeHtml(partes.shift().replace(/[\u0001\u0002]/g, "").trim())}</h1>` : "";
     const cuerpo = partes.map((p) => `<p>${conTinta(escapeHtml(p).replace(/\n/g, "<br>"), true)}</p>`).join("");
-    return `<div class="acta"><div class="enc">POLICÍA DE LA PROVINCIA DE CÓRDOBA</div>${titulo}${cuerpo}</div>`;
+    return `<div class="acta">${titulo}${cuerpo}</div>`;
   }
 
   function loadJSON(key, fallback) {
@@ -827,7 +827,7 @@
     toast("Word descargado", { accion: "Borrar borrador", fn: borrarBorrador, dur: 9000 });
   });
   $("#pdf").addEventListener("click", () => {
-    $("#pr").innerHTML = htmlActa(construirTextoActa(true));
+    $("#pr").innerHTML = `<table class="pgw"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td>${htmlActa(construirTextoActa(true))}</td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`;
     window.print();
   });
 

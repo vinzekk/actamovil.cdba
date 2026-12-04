@@ -350,8 +350,11 @@
     #pr .enc{text-align:center;font-weight:700;font-size:11pt;margin-bottom:14pt}
     #pr h1{text-align:center;font-size:14pt;text-decoration:underline;margin:0 0 14pt}
     #pr p{margin:0 0 10pt}
+    #pr .pgw{width:100%;border-collapse:collapse}
+    #pr .pgw td{padding:0 2cm 0 3cm}
+    #pr .sp{height:2.5cm}
     @media print{
-      @page{size:A4;margin:2.5cm 2cm 2.5cm 3cm}
+      @page{size:A4;margin:0}
       body>*:not(#pr){display:none !important}
       body{background:#fff !important}
       #pr{display:block;background:#fff;color:#000}
