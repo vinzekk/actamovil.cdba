@@ -194,6 +194,117 @@
       ta.remove(); toast(ok ? "Anexo copiado" : "No se pudo copiar");
     }
   });
+  // ---- exportar: Word y PDF (formato del formulario oficial) ----
+  ANEXOS.anexo2.tituloPdf = "Anexo 2 - Informe de Uso de la Fuerza y/o del Arma de Fuego";
+  ANEXOS.anexo2b.tituloPdf = "Anexo 2- B - Uso de Armas No Letales de Lanzamiento tipo Byrna o similares";
+  ANEXOS.anexo2b.quiebres = ["p_tipo", "desc"]; // campos que arrancan hoja nueva, como en el formulario
+  const BOX = (on) => (on ? "&#9746;" : "&#9744;");
+  const nb = (n) => "&nbsp;".repeat(n);
+  const PUNTOS = 22;
+
+  function cuerpoAnexo() {
+    const A = ANEXOS[cur], v = vals();
+    const raw = (c) => v[c[0]];
+    const bloques = [];
+    let filas = [];
+    const cerrar = () => { if (filas.length) bloques.push(filas.join("")); filas = []; };
+    const top = (n, html) => `<tr><td class="n">${n}</td><td colspan="2">${html}</td></tr>`;
+    const sub = (n, html) => `<tr><td></td><td class="n">${n}</td><td>${html}</td></tr>`;
+    const fila = (c, html) => (/^\d+\.$/.test(c[1]) ? top(c[1], html) : /^[a-z]\.$/.test(c[1]) ? sub(c[1], html) : `<tr><td></td><td></td><td>${html}</td></tr>`);
+    const lineas = (n) => Array.from({ length: n }, () => `<tr><td colspan="3" class="dots">&nbsp;</td></tr>`).join("");
+    const limpio = (t) => t.replace(/ \(.*\)$/, "").replace(/ \(continúa.*$/, "");
+
+    A.secs.forEach((s) => {
+      const num = (/^(\d+)\./.exec(s.t) || [])[1];
+      const hayNum = s.campos.some((c) => c[1] === num + ".");
+      if (num && !hayNum) filas.push(top(num + ".", `<b>${esc(s.t.replace(/^\d+\.\s*/, ""))}</b>`).replace('<tr>', '<tr class="h">'));
+      s.campos.forEach((c) => {
+        const [id, n, et, tipo, ayuda] = c, val = valorTxt(c);
+        if ((A.quiebres || []).includes(id)) { cerrar(); }
+        const sp = (x) => esc(x).replace(/\n/g, "<br>");
+        if (tipo === "o" || tipo === "m") {
+          if (ayuda === CL) { filas.push(fila(c, `<b>${esc(et)}:</b> ${sp(val)}`)); return; }
+          const sel = tipo === "m" ? (Array.isArray(raw(c)) ? raw(c) : []) : [raw(c)];
+          const titulo = (num && n === num + "." && !/^\d+\.\s*a\s*\d+/.test(s.t)) ? s.t.replace(/^\d+\.\s*/, "") : et;
+          filas.push(fila(c, `<b>${esc(titulo)}</b>`));
+          if (ayuda === SINO) {
+            filas.push(`<tr class="o"><td></td><td colspan="2"><b><span class="bx">${BOX(sel.includes(ayuda[0]))}</span> ${esc(ayuda[0])}${nb(40)}<span class="bx">${BOX(sel.includes(ayuda[1]))}</span> ${esc(ayuda[1])}</b></td></tr>`);
+          } else {
+            ayuda.forEach((o) => filas.push(`<tr class="o"><td></td><td></td><td><b><span class="bx">${BOX(sel.includes(o))}</span> ${esc(o)}</b></td></tr>`));
+          }
+          return;
+        }
+        if (tipo === "a") {
+          if (id === "d_cuales") {
+            filas.push(`<tr><td></td><td colspan="2"><b>¿Cuáles?</b>${val ? " " + sp(val) : ""}</td></tr>`);
+            if (!val) filas.push(lineas(3));
+            return;
+          }
+          const pre = id === "desc" && cur === "anexo2b" ? ` <b>${esc(PRE12)}</b>` : "";
+          filas.push(fila(c, `<div class="j"><b>${esc(limpio(et))}:</b>${pre}${val ? " " + sp(val) : ""}</div>`));
+          if (!val) filas.push(lineas(id === "desc" && cur === "anexo2b" ? PUNTOS : 3));
+          return;
+        }
+        filas.push(fila(c, `<b>${esc(limpio(et))}:</b>${val ? " " + sp(val) : ""}`));
+      });
+    });
+    const firma = A.firma.replace(/(\S+)$/, (w) => w.charAt(0).toUpperCase() + w.slice(1));
+    filas.push(`<tr class="fi"><td colspan="3"><div class="fp">...............................</div><b>${esc(firma)}</b></td></tr>`);
+    cerrar();
+    const tabla = (h) => `<table class="xa"><colgroup><col style="width:1.27cm"><col style="width:1.23cm"><col></colgroup>${h}</table>`;
+    return `<div class="xa-t"><b>${esc(A.tituloPdf)}</b></div>` +
+      bloques.map((b, i) => `<div${i ? ' class="xa-pg"' : ""}>${tabla(b)}</div>`).join("");
+  }
+
+  const CSS_XA = `.xa-t{text-align:center;font:bold 14pt "Arial Rounded MT Bold",Arial,Helvetica,sans-serif;margin:0 0 .8cm;line-height:1.15}
+    .xa{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font:bold 11.5pt Arial,Helvetica,sans-serif;color:#000}
+    .xa td{padding:0 0 16pt;vertical-align:top;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+    .xa td b{font-weight:bold}.xa td.n{font-weight:bold}
+    .xa .o td{padding-bottom:16pt}.xa .bx{font-size:17pt;line-height:1;vertical-align:-2pt}
+    .xa .dots{border-bottom:1.6pt dotted #000;height:17pt;padding:0}
+    .xa .fi td{text-align:center;padding-top:1.6cm}.xa .fp{font-weight:normal;margin-bottom:2pt}
+    .xa .j{text-align:justify}.xa-pg{page-break-before:always;break-before:page;padding-top:1.7cm}
+    .xa tr{page-break-inside:avoid;break-inside:avoid}
+    .xa td{font-weight:normal}.xa b,.xa td.n{font-weight:bold}`;
+
+  function htmlAnexoPdf() {
+    const A = ANEXOS[cur];
+    return `<style>${CSS_XA}
+      .xa-hd{position:fixed;top:.46cm;left:0;right:0;text-align:center}.xa-hd img{width:1.6cm;height:auto}
+      .xa-ft{position:fixed;bottom:2.1cm;left:4.5cm;right:1cm;text-align:center}
+      .xa-ft i{display:block;border-top:3pt double #7a2230;margin-bottom:3pt}
+      .xa-ft span{font:bold 6.6pt Calibri,Arial,Helvetica,sans-serif;color:#000}
+      .xa-w{width:100%;border-collapse:collapse}.xa-w>tbody>tr>td,.xa-w>thead>tr>td,.xa-w>tfoot>tr>td{padding:0}
+      .xa-w>tbody>tr>td{padding:0 1cm 0 4.5cm}</style>
+      <div class="xa-hd"><img src="./logo-anexo.png" alt=""></div>
+      <div class="xa-ft"><i></i><span>${esc(A.pie)}</span></div>
+      <table class="xa-w"><thead><tr><td><div style="height:2.5cm"></div></td></tr></thead>
+      <tfoot><tr><td><div style="height:3cm"></div></td></tr></tfoot>
+      <tbody><tr><td>${cuerpoAnexo()}</td></tr></tbody></table>`;
+  }
+
+  $("#axWd").addEventListener("click", () => {
+    const A = ANEXOS[cur];
+    const htmlDoc = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>
+      @page WordSection1 { size: 21.0cm 29.7cm; margin: 2.5cm 1cm 2.5cm 4.5cm; }
+      div.WordSection1 { page: WordSection1; }
+      ${CSS_XA}
+      .xa-pie{text-align:center;font:bold 7pt Calibri,Arial,sans-serif;border-top:3pt double #7a2230;margin-top:1cm;padding-top:3pt}
+    </style></head><body><div class="WordSection1">${cuerpoAnexo()}<p class="xa-pie">${esc(A.pie)}</p></div></body></html>`;
+    const url = URL.createObjectURL(new Blob(["\ufeff", htmlDoc], { type: "application/msword" }));
+    const a = document.createElement("a"), d = new Date();
+    a.href = url;
+    a.download = `${cur}_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.doc`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast("Word descargado");
+  });
+  $("#axPdf").addEventListener("click", async () => {
+    $("#pr").innerHTML = htmlAnexoPdf();
+    const im = $("#pr img");
+    if (im && !im.complete) await new Promise((r) => { im.onload = im.onerror = r; setTimeout(r, 1500); });
+    window.print();
+  });
   $("#axVaciar").addEventListener("click", (e) => {
     const b = e.currentTarget;
     if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "¿Seguro? Tocá de nuevo"; setTimeout(() => { b.dataset.c = ""; b.textContent = "Vaciar"; }, 4000); return; }

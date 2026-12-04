@@ -287,7 +287,8 @@
     .ax-ahora{margin:-2px 0 12px}
     .ax-pre{font-size:var(--fs-s);color:var(--mu);line-height:1.45;margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--oro);background:var(--sf2);border-radius:6px}
     .ax-papel{white-space:pre-wrap;overflow-wrap:anywhere}
-    .ax-acc{grid-template-columns:2fr 1fr}
+    .ax-acc{grid-template-columns:2fr 1fr 1fr}
+    .ax-acc #axVaciar{grid-column:1/-1}
     .pr-busca label{display:block;font-weight:700;font-size:var(--fs-m);margin-bottom:6px}
     .pr-cap{margin:18px 2px 8px;font-size:var(--fs-b);font-weight:800;color:var(--pri-ln);text-transform:uppercase;letter-spacing:.02em}
     .pr-cuerpo{padding:12px 14px 6px;font-size:var(--fs-b);line-height:1.55}
@@ -493,6 +494,8 @@
           <div id="axOut" class="papel ax-papel" tabindex="0" aria-label="Texto del anexo"></div>
           <div class="vp-acc ax-acc">
             <button type="button" class="pri" id="axCopiar">Copiar anexo</button>
+            <button type="button" id="axWd">Word</button>
+            <button type="button" id="axPdf">PDF</button>
             <button type="button" class="crit" id="axVaciar">Vaciar</button>
           </div>
         </div>

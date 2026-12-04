@@ -1,5 +1,5 @@
 // Caché offline. Al cambiar cualquier archivo, subir el número de versión.
-const V = "operativo-v53";
+const V = "operativo-v55";
 const ARCHIVOS = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const ARCHIVOS = [
   "./favicon-64.png",
   "./icon-192.png",
   "./icon-512.png",
+  "./logo-anexo.png",
   "./icon-maskable-512.png"
 ];
 
