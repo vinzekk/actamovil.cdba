@@ -112,7 +112,7 @@
         <div class="ax-opts" role="${tipo === "m" ? "group" : "radiogroup"}" aria-labelledby="ax_${id}">
         ${ayuda.map((o) => `<button type="button" class="chip" data-id="${id}" data-op="${esc(o)}" data-m="${tipo === "m" ? 1 : 0}" aria-pressed="${tipo === "m" ? sel.includes(o) : sel === o}">${esc(o)}</button>`).join("")}</div></div>`;
     }
-    if (tipo === "a") return `<div class="ax-c">${lab}${id === "desc" && cur === "anexo2b" ? `<div class="ax-pre">${esc(PRE12)}…</div>` : ""}<textarea id="ax_${id}" data-id="${id}" rows="4" autocomplete="off">${esc(v || "")}</textarea></div>`;
+    if (tipo === "a") return `<div class="ax-c">${lab}${id === "desc" ? `<button type="button" class="sm" data-guia="${cur}" style="margin:2px 0 8px">Guía de redacción</button>` : ""}${id === "desc" && cur === "anexo2b" ? `<div class="ax-pre">${esc(PRE12)}…</div>` : ""}<textarea id="ax_${id}" data-id="${id}" rows="4" autocomplete="off">${esc(v || "")}</textarea></div>`;
     const ty = tipo === "f" ? "date" : tipo === "h" ? "time" : "text";
     return `<div class="ax-c">${lab}<input id="ax_${id}" data-id="${id}" type="${ty}" autocomplete="off" ${tipo === "t" ? 'autocapitalize="sentences"' : ""} placeholder="${esc(tipo === "t" && ayuda ? ayuda : "")}" value="${esc(v || "")}"></div>`;
   }

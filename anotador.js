@@ -83,8 +83,9 @@
     $("#anFecha").textContent = hoy.toLocaleDateString("es-AR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
     $("#anLista").innerHTML = items.length ? items.map((it) => {
       const r = resumen(it);
-      return `<button type="button" class="an-item${it.nuevo ? " nuevo" : ""}" data-id="${it.id}">
-        <span class="an-h">${hhmm(it.ts)}</span><span class="an-t">${esc(it.txt || "(sin texto)")}</span>${r ? `<span class="an-d">${esc(r)}</span>` : ""}</button>`;
+      return `<div class="an-fila"><button type="button" class="an-item${it.nuevo ? " nuevo" : ""}" data-id="${it.id}">
+        <span class="an-h">${hhmm(it.ts)}</span><span class="an-t">${esc(it.txt || "(sin texto)")}</span>${r ? `<span class="an-d">${esc(r)}</span>` : ""}</button>
+        <button type="button" class="crit an-x" data-del="${it.id}" aria-label="Borrar anotación">✕</button></div>`;
     }).join("") : `<p class="an-vacio">Todavía no hay anotaciones. Tocá una opción rápida o escribí abajo: la hora se pone sola.</p>`;
   }
 
@@ -153,7 +154,15 @@
   }
   $("#anAdd").addEventListener("click", anotarTexto);
   $("#anTxt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); anotarTexto(); } });
-  $("#anLista").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) abrirPanel(b.dataset.id); });
+  $("#anLista").addEventListener("click", (e) => {
+    const x = e.target.closest("[data-del]");
+    if (x) { // borrar con dos toques para evitar borrados por error
+      if (x.dataset.c !== "1") { x.dataset.c = "1"; x.textContent = "¿Borrar?"; x.classList.add("armado"); setTimeout(() => { if (x.isConnected) { x.dataset.c = ""; x.textContent = "✕"; x.classList.remove("armado"); } }, 3000); return; }
+      datos.items = datos.items.filter((it) => it.id !== x.dataset.del); guardar(); pintar(); toast("Anotación borrada");
+      return;
+    }
+    const b = e.target.closest("[data-id]"); if (b) abrirPanel(b.dataset.id);
+  });
 
   // ---- Copiar / vaciar ----
   function textoPlano() {

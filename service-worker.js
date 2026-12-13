@@ -1,5 +1,5 @@
 // Caché offline. Al cambiar cualquier archivo, subir el número de versión.
-const V = "operativo-v55";
+const V = "operativo-v61";
 const ARCHIVOS = [
   "./",
   "./index.html",
@@ -8,6 +8,8 @@ const ARCHIVOS = [
   "./codigos.js",
   "./anotador.js",
   "./anexos.js",
+  "./guia.js",
+  "./control.js",
   "./protocolos.js",
   "./protocolos-data.js",
   "./manifest.json",

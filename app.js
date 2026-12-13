@@ -504,7 +504,11 @@
         ? (insp
           ? `<div class="fr-tit">Frases rápidas: tocá para agregar</div><div class="frases lista" aria-label="Frases rápidas">${lista.map((f, i) => `<button type="button" data-frase="${i}">${escapeHtml(f)}</button>`).join("")}</div>`
           : `<div class="frases" aria-label="Frases rápidas">${lista.map((f, i) => `<button type="button" data-frase="${i}">${escapeHtml(f.replace(/^Que\s+/i, "").slice(0, 40))}…</button>`).join("")}</div>`) : "";
-      return `<div class="campo"><label for="f_${c.id}">${escapeHtml(c.label)}</label>${frases}
+      const guia = c.id === "RELATO" && ["contravencional", "inspeccion", "secuestro"].includes(estado.tipo)
+        ? `<button type="button" class="sm" data-guia="${estado.tipo}" style="margin:2px 0 8px">Guía de redacción</button>` : "";
+      const inicio = c.id === "RELATO" && estado.tipo === "contravencional"
+        ? `<button type="button" class="sm" data-inicio="contravencional" style="margin:2px 0 8px 8px">Armar inicio del relato</button>` : "";
+      return `<div class="campo"><label for="f_${c.id}">${escapeHtml(c.label)}</label>${guia}${inicio}${frases}
         <textarea id="f_${c.id}" autocapitalize="sentences" autocomplete="off">${escapeHtml(v)}</textarea>
         ${SR ? `<button type="button" class="mic sm" data-mic="${c.id}" style="margin-top:8px">Dictar por voz</button>` : ""}</div>`;
     }
