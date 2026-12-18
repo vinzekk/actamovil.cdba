@@ -104,7 +104,7 @@
   }
 
   function htmlActa(txt) {
-    // Si un dato ocupa varios párrafos, se cierra y reabre la marca en cada uno
+
     txt = String(txt).replace(/\u0001([\s\S]*?)\u0002/g, (m, x) =>
       x.split(/(\n\s*\n)/).map((s) => (/^\n\s*\n$/.test(s) || !s ? s : "\u0001" + s + "\u0002")).join(""));
     const partes = String(txt).split(/\n\s*\n/);
@@ -174,7 +174,7 @@
 
   function cargarValoresPorDefecto(limpiarTodo) {
     const pl = PLANTILLAS[estado.tipo];
-    // Lo escrito en campos que este tipo de acta no tiene se guarda aparte y vuelve si se regresa al tipo original
+
     if (limpiarTodo) estado.guardados = {};
     const guard = (estado.guardados = estado.guardados || {});
     Object.keys(estado.valores || {}).forEach((k) => {
@@ -198,7 +198,6 @@
     estado.valores = nuevos;
   }
 
-  // Marcas internas para pintar lo completado (U+0001 abre, U+0002 cierra)
   const TINTA = "#1f4fc4";
   function construirTextoActa(conMarcas = false) {
     const pl = PLANTILLAS[estado.tipo];
@@ -216,12 +215,8 @@
 
   const STOPWORDS = new Set(["art", "arts", "articulo", "articulos", "ley", "del", "de", "la", "el", "en", "y", "o", "por", "sin", "con"]);
 
-
-  // =====================================================================
-  //  Interfaz v4 · utilidades
-  // =====================================================================
   const PAGINA = 30;
-  const TABS = ["inicio", "actas", "codigos", "perfil", "anexos", "protocolos", "anotador"];
+  const TABS = ["inicio", "actas", "codigos", "perfil", "anexos", "protocolos", "anotador", "novedades"];
 
   function toast(msg, opt) {
     const el = $("#toast");
@@ -242,13 +237,12 @@
     toast._t = setTimeout(() => el.classList.remove("ver"), (opt && opt.dur) || (opt && opt.accion ? 8000 : 2400));
   }
 
-  // ---------- Tema: Auto (sistema) / Día (sol) / Noche ----------
   const MODOS = ["auto", "dia", "noche"];
   const ETQ_MODO = { auto: "Auto", dia: "Día", noche: "Noche" };
   let modoTema = (() => {
     const v2 = loadJSON(LS_TEMA2, null);
     if (MODOS.includes(v2)) return v2;
-    const v1 = loadJSON(LS_TEMA, null); // compatibilidad con la versión anterior
+    const v1 = loadJSON(LS_TEMA, null);
     return v1 === "light" ? "dia" : v1 === "dark" ? "noche" : "auto";
   })();
   const mqClaro = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
@@ -266,7 +260,6 @@
   $("#th").addEventListener("click", () => aplicarTema(MODOS[(MODOS.indexOf(modoTema) + 1) % MODOS.length]));
   aplicarTema(modoTema);
 
-  // ---------- Navegación inferior (con botón "atrás" del teléfono) ----------
   function mostrar(t) {
     if (!TABS.includes(t)) t = "inicio";
     document.body.dataset.tab = t;
@@ -287,9 +280,6 @@
   $$("[data-ir]").forEach((b) => b.addEventListener("click", () => irA(b.dataset.ir)));
   window.addEventListener("hashchange", () => mostrar(location.hash.slice(1)));
 
-  // =====================================================================
-  //  Borradores (con "Deshacer" en lugar de ventanas de confirmación)
-  // =====================================================================
   function renderBorradores() {
     $("#hBorrN").textContent = store.list.length;
     if ($("#dBorr").open) pintarBorradores();
@@ -367,9 +357,6 @@
     toast("Acta vaciada", { accion: "Deshacer", fn: () => restaurar(snap) });
   }
 
-  // =====================================================================
-  //  Tipo de acta (selector grande en lugar de lista desplegable)
-  // =====================================================================
   const CORTO = { contravencional: "Contravencional", secuestro: "Secuestro", inspeccion: "Inspección", aprehension: "Aprehensión" };
   const nombreCorto = (k) => CORTO[k] || PLANTILLAS[k].nombre.replace(/^\d+\.\s*/, "");
   function renderTipos() {
@@ -388,10 +375,6 @@
     autoCompletar();
   });
 
-  // =====================================================================
-  //  Guía y contactos
-  // =====================================================================
-  // ---------- Dictado por voz ----------
   let reco = null;
   function toggleDictado(id, btn) {
     if (reco) { reco.stop(); return; }
@@ -417,9 +400,6 @@
     reco.start();
   }
 
-  // =====================================================================
-  //  Mis datos (perfil) y privacidad
-  // =====================================================================
   function renderPerfil() {
     const camposPerfil = [
       { id: "FUNCIONARIO", label: "Jerarquía, nombre y apellido", ph: "Ej.: Cabo 1° Juan Pérez" },
@@ -456,9 +436,6 @@
     toast("Borradores borrados", { accion: "Deshacer", fn: () => restaurar(snap) });
   });
 
-  // =====================================================================
-  //  Formulario del acta: grupos, progreso y frases rápidas
-  // =====================================================================
   const GRUPOS = [
     { id: "fecha", t: "Fecha, hora y localidad", ids: ["LOCALIDAD", "DEPARTAMENTO", "DIA", "MES", "AÑO", "HORA", "MINUTOS"] },
     { id: "funcionario", t: "Funcionario actuante", ids: ["FUNCIONARIO", "DEPENDENCIA"] },
@@ -491,7 +468,7 @@
     return a.join(" ");
   }
   function frasesActuales() {
-    return []; // frases rápidas desactivadas
+    return [];
   }
   const ETQ_UI = { "AÑO": "Año", HORA: "Hora", MINUTOS: "Min." };
   function campoHtml(c) {
@@ -517,7 +494,7 @@
   }
   function renderFormulario() {
     const pl = PLANTILLAS[estado.tipo];
-    if ("DIA" in estado.valores && !(estado.valores.DIA || "").trim()) aplicarFechaHora(); // fecha y hora al abrir el acta
+    if ("DIA" in estado.valores && !(estado.valores.DIA || "").trim()) aplicarFechaHora();
     const mapa = {};
     pl.campos.forEach((c) => {
       const g = grupoDe(c.id);
@@ -558,7 +535,6 @@
     el.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  // Un solo juego de escuchas para todo el formulario
   $("#form").addEventListener("input", (e) => {
     const el = e.target;
     if (!el.id || !el.id.startsWith("f_")) return;
@@ -585,7 +561,7 @@
     const gb = e.target.closest("[data-gps]");
     if (gb) {
       if (gb.dataset.gps === "fecha") {
-        // Fecha y hora del dispositivo + localidad/departamento por ubicación (no toca el lugar del hecho)
+
         aplicarFechaHora();
         actualizarVista();
         guardarBorrador();
@@ -597,7 +573,6 @@
     }
   });
 
-  // ---------- Fecha, hora y ubicación ----------
   let geoEnCurso = false;
   async function aplicarUbicacion(silencioso = false, forzar = false, alcance = "todo") {
     if (!navigator.geolocation) {
@@ -629,13 +604,13 @@
         nro = ad.house_number || "";
         barrio = ad.suburb || ad.neighbourhood || "";
         ciudad = ad.city || ad.town || ad.village || ad.municipality || "";
-        // En Córdoba el mapa suele devolver la Pedanía en "county": no es el departamento y se descarta.
+
         const candDepto = [ad.state_district, ad.county, ad.region].find((v) => /^Departamento\s+/i.test(v || ""));
         depto = candDepto ? candDepto.replace(/^Departamento\s+/i, "") : "";
       } catch {
-        // sin internet: se completan solo las coordenadas
+
       }
-      // Solo se completa lo que está vacío (o es un valor por defecto / coordenadas), salvo que se fuerce con el botón GPS.
+
       const pl = PLANTILLAS[estado.tipo];
       const poner = (id, v) => {
         if (!v || !(id in estado.valores)) return;
@@ -663,7 +638,6 @@
     }
   }
 
-  // Al redactar un acta: fecha y hora al instante (si están vacías) y GPS si falta el lugar.
   function autoCompletar() {
     const v = estado.valores;
     if ("DIA" in v && !(v.DIA || "").trim()) aplicarFechaHora();
@@ -684,7 +658,6 @@
   });
   $("#limpiar").addEventListener("click", vaciarActa);
 
-  // ---------- Control CPP (usa CHECKLIST_CPP de data.js) ----------
   function renderChecklist() {
     if (typeof CHECKLIST_CPP === "undefined" || !$("#chkCPP")) return;
     estado.chk = estado.chk || {};
@@ -707,9 +680,6 @@
     guardarBorrador();
   });
 
-  // =====================================================================
-  //  Validación, estado y vista del acta
-  // =====================================================================
   function evaluar() {
     const d = estado.valores;
     const pl = PLANTILLAS[estado.tipo];
@@ -789,7 +759,6 @@
   });
   window.addEventListener("pagehide", volcarYGuardar);
 
-  // ---------- Exportación ----------
   async function copiarActa() {
     const txt = construirTextoActa();
     try {
@@ -835,23 +804,17 @@
     window.print();
   });
 
-
-
-  // =====================================================================
-  //  Buscador normativo (índice precalculado, resultados paginados)
-  // =====================================================================
   let indice = null;
   let cuerpoSel = "";
   let visibles = PAGINA;
 
-  // Permite buscar "10326", "cpp 135" o "codigo penal 79" aunque el número de ley no figure en el artículo
   const ALIAS_CUERPO = {
     "10326": "10326 ley 10326 convivencia ciudadana contravencional faltas",
     CPP: "cpp codigo procesal penal cordoba ley 8123",
     CP: "cp codigo penal ley 11179",
     LEYES: "leyes especiales"
   };
-  // Coincide solo al comienzo de una palabra ("arma" encuentra "armas", no "alarma" ni "farmacia")
+
   function empiezaPalabra(texto, t) {
     let i = texto.indexOf(t);
     while (i !== -1) {
@@ -968,7 +931,6 @@
     if (restan > 0) $("#mas").textContent = `Mostrar ${Math.min(PAGINA, restan)} más (quedan ${restan})`;
   }
 
-  // Cita completa para el acta: "Art. 134 del CPP de Córdoba (Ley 8.123) – Regla General"
   const DE_CUERPO = { "10326": "de la Ley 10.326", CPP: "del CPP de Córdoba (Ley 8.123)", CP: "del Código Penal" };
   function citaArticulo(it) {
     const art = etiquetaCorta(it.etiqueta);
@@ -1029,9 +991,6 @@
     renderCodigos(true);
   });
 
-  // =====================================================================
-  //  Arranque
-  // =====================================================================
   async function iniciar() {
     try { localStorage.removeItem("op_cba_pin_v1"); } catch {}
     await cargarStore();
@@ -1043,7 +1002,7 @@
     renderChecklist();
     autoCompletar();
     mostrar(location.hash.slice(1));
-    // El índice de búsqueda se prepara en segundo plano, sin frenar la carga
+
     (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(construirIndice);
   }
   iniciar();
